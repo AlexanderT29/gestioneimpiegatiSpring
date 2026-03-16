@@ -9,11 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -54,6 +50,25 @@ public class ImpiegatoController {
 		return "impiegato/insert";
 	}
 
+	@GetMapping("/edit/{idImpiegato}")
+	public String prepareEdit(@PathVariable("idImpiegato") Long id, Model model) {
+		Impiegato impiegatoDaModificare = impiegatoService.caricaSingoloElemento(id);
+		model.addAttribute("insert_impiegato_attr", impiegatoDaModificare);
+		return "impiegato/update";
+	}
+
+	@PostMapping("/executeEdit")
+	public String executeEdit(@ModelAttribute("insert_impiegato_attr") Impiegato impiegato, BindingResult result, RedirectAttributes redirectAttrs) {
+		if (result.hasErrors())
+			return "impiegato/update";
+
+		impiegatoService.aggiorna(impiegato);
+
+		redirectAttrs.addFlashAttribute("successMessage", "Operazione eseguita correttamente");
+
+		return "redirect:/impiegato";
+	}
+
 	@PostMapping("/save")
 	public String save(@Valid @ModelAttribute("insert_impiegato_attr") Impiegato impiegato, BindingResult result,
 			RedirectAttributes redirectAttrs) {
@@ -71,6 +86,18 @@ public class ImpiegatoController {
 	public String show(@PathVariable(required = true) Long idImpiegato, Model model) {
 		model.addAttribute("show_impiegato_attr", impiegatoService.caricaSingoloElemento(idImpiegato));
 		return "impiegato/show";
+	}
+
+	@GetMapping("/delete/{idImpiegato}")
+	public String rimuovi(@PathVariable(required = true) Long idImpiegato,
+						  RedirectAttributes redirectAttrs){
+
+
+		impiegatoService.rimuovi(idImpiegato);
+
+		redirectAttrs.addFlashAttribute("successMessage", "Operazione eseguita correttamente");
+
+		return "redirect:/impiegato";
 	}
 
 }
